@@ -1,0 +1,684 @@
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[fleqn]{mathtools}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{latexsym}
+\usepackage{graphicx}
+\usepackage{nccmath}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{tasks}
+\usepackage{color}
+\usepackage{float}
+\usepackage{lipsum}
+\usepackage{tabularx}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0, 0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5, 1.0}
+\graphicspath{ {imagenes/} }
+
+
+
+\begin{document}
+%#########################################################
+\begin{titlepage}
+	\centering
+	{ \huge \bfseries \color{colorIPN}{Instituto Politécnico Nacional} \par}
+	{ \Large \bfseries \color{colorESCOM}{Escuela Superior de Cómputo} \par }
+	\vspace{1cm}
+	{\huge\Large \color{colorIPN}{Web Client and Backend Development Framework | Tecnologías para el Desarrollo de Aplicaciones Web}.\par}
+	\vspace{1.5cm}
+	{\huge\Large \color{colorESCOM}{Avance de Proyecto: Sistema de Gestión de Inventario y Ventas para Supermercado (SuperMarket Express)}\par}
+	\vspace{2cm}
+	{\Large\itshape \color{colorIPN}{Profesor: Dr. José Asunción Enríquez Zárate}\par} \hfill \break
+	\vspace{1.5cm}
+	{\Large\bfseries \color{colorIPN}{Integrantes del Equipo:}\par} \vspace{0.3cm}
+	{\large\itshape \color{colorIPN}{Acevedo Cardenas Anthony Gael\\Cervantes Hernández Lucia Yoltzin\\Quevedo Hernández Angélica Alejandra\\}\par} \hfill \break
+	{\Large\itshape \color{colorIPN}{Grupo: 7CM2} \par}
+	\vfill
+	{\large \color{colorIPN}{\today}\par} 
+	\vfill
+\end{titlepage}
+
+\renewcommand\lstlistingname{Script} 
+
+\lstset{ 
+	language=SQL,
+	basicstyle=\scriptsize\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=single,
+	tabsize=2,
+	columns=fixed,
+	showstringspaces=false,
+	showtabs=false,
+	keepspaces,
+	breaklines=true,
+	commentstyle=\color{Violet},
+	keywordstyle=\color{colorIPN}\bfseries,
+	stringstyle=\color{colorESCOM},
+    extendedchars=true,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\tableofcontents 
+\pagebreak
+\listoffigures
+\pagebreak
+\listoftables
+\pagenumbering{arabic}
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Introducción}}
+En el comercio minorista (\textit{retail}) y los supermercados medianos, la gestión operativa diaria depende estrictamente de la trazabilidad y exactitud de sus existencias físicas y sus flujos de comercialización. Tradicionalmente, muchos negocios locales gestionan sus inventarios mediante hojas de cálculo descentralizadas, notas físicas de remisión o sistemas manuales de punto de venta sin sincronización en tiempo de ejecución. Esta carencia metodológica genera discrepancias severas entre el stock contable y el stock físico real, demoras en el reabastecimiento con proveedores, pérdidas económicas por mermas no registradas y cuellos de botella durante las horas de mayor afluencia de clientes.
+
+La ausencia de un sistema transaccional estructurado también impide conocer el rendimiento real de los productos, evaluar la rotación por categorías comerciales y emitir comprobantes fiscales consistentes. El manejo concurrente de múltiples cajas de cobro sin un motor de base de datos relacional provoca anomalías de lectura sucia, escrituras inconsistentes y la imposibilidad de consolidar auditorías financieras confiables.
+
+\subsection{\color{colorESCOM}{Propósito y Justificación del Proyecto}}
+Para atender esta problemática, el presente proyecto propone el diseño e implementación de una plataforma web integral con arquitectura de base de datos relacional para la gestión de inventario y ventas de un supermercado denominado **SuperMarket Express**. La base de datos actúa como el núcleo de persistencia transaccional bajo los principios ACID (Atomicidad, Consistencia, Aislamiento y Durabilidad).
+
+El sistema automatiza el registro de entradas y salidas de mercancía, vincula a los proveedores oficiales con sus respectivos lotes de abastecimiento, clasifica el catálogo en categorías y procesa transacciones de cobro en línea. Cabe destacar que, conforme a las restricciones técnicas de esta primera etapa, el modelo desarrollado comprende **6 entidades de negocio puras**, excluyendo intencionalmente los esquemas de usuarios, credenciales y asignación de roles, los cuales serán implementados e integrados posteriormente en el módulo de autenticación y autorización del curso.
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Desarrollo}}
+A continuación se detalla la solución conceptual, lógica y física desarrollada para atender las necesidades del supermercado.
+
+\subsection{\color{colorESCOM}{Descripción de la Problemática y Solución Propuesta}}
+La gestión de un supermercado requiere orquestar simultáneamente catálogos de mercancías, control de proveedores de mayoreo y emisión sistemática de tickets de venta. La solución adoptada se fundamenta en un esquema relacional normalizado en Tercera Forma Normal (3FN), garantizando que ningún dato no clave dependa transitivamente de la clave primaria. El sistema previene el desabasto mediante umbrales de stock mínimo y asegura que los importes de venta coincidan con los precios vigentes al momento del cobro.
+
+\subsection{\color{colorESCOM}{Aprovisionamiento e Instalación del Entorno (MySQL y Workbench)}}
+Para el soporte de persistencia transaccional se seleccionó el motor relacional \textbf{MySQL Community Server (v8.0)} configurado con el motor de almacenamiento \textbf{InnoDB}, el cual provee soporte íntegro para claves foráneas, bloqueos a nivel de fila y cumplimiento ACID:
+\begin{enumerate}
+    \item \textbf{Descarga e Instalación:} Se descargó el instalador oficial \texttt{mysql-installer-community} desde Oracle Technology Network. Durante la configuración personalizada se seleccionaron los paquetes de \textit{MySQL Server 8.0 x64} y la herramienta de administración gráfica \textit{MySQL Workbench 8.0}.
+    \item \textbf{Configuración de Red y Servicio:} Se estableció la conectividad sobre el puerto estándar TCP \texttt{3306} y se registró el demonio del sistema operativo como servicio automático bajo el identificador \texttt{MySQL80}.
+    \item \textbf{Autenticación y Seguridad:} Se parametrizó el usuario administrativo \texttt{root} empleando cifrado fuerte de contraseñas (\textit{SHA256 based Password Authentication}), permitiendo la conexión segura mediante Workbench para la posterior carga de scripts DDL y DML.
+\end{enumerate}
+
+\subsection{\color{colorESCOM}{Diccionario de Datos}}
+A continuación se especifican las tablas y restricciones que componen la base de datos \texttt{supermercado\_db}.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|l|c|l|c|c|p{0.30\textwidth}|}
+        \hline
+        \textbf{Campo} & \textbf{Tipo} & \textbf{Long.} & \textbf{PK} & \textbf{FK} & \textbf{Nulo} & \textbf{Descripción / Restricción} \\
+        \hline
+        \texttt{id\_categoria} & INT & - & Sí & No & No & Identificador único autoincremental. \\
+        \hline
+        \texttt{nombre} & VARCHAR & 50 & No & No & No & Nombre comercial (Único / \texttt{UNIQUE}). \\
+        \hline
+        \texttt{descripcion} & VARCHAR & 255 & No & No & Sí & Descripción breve de la categoría. \\
+        \hline
+        \texttt{estado} & BOOLEAN & - & No & No & No & Bandera de activación (\texttt{DEFAULT TRUE}). \\
+        \hline
+    \end{tabular}
+    \caption{Diccionario de datos: Tabla \texttt{CATEGORIA}.}
+    \label{tab:dict_categoria}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|l|c|l|c|c|p{0.30\textwidth}|}
+        \hline
+        \textbf{Campo} & \textbf{Tipo} & \textbf{Long.} & \textbf{PK} & \textbf{FK} & \textbf{Nulo} & \textbf{Descripción / Restricción} \\
+        \hline
+        \texttt{id\_proveedor} & INT & - & Sí & No & No & Identificador único autoincremental. \\
+        \hline
+        \texttt{rfc} & VARCHAR & 13 & No & No & No & Clave fiscal del proveedor (Único). \\
+        \hline
+        \texttt{razon\_social} & VARCHAR & 100 & No & No & No & Razón social legal de la empresa. \\
+        \hline
+        \texttt{telefono} & VARCHAR & 15 & No & No & No & Teléfono oficial de contacto. \\
+        \hline
+        \texttt{email} & VARCHAR & 100 & No & No & No & Correo electrónico corporativo. \\
+        \hline
+        \texttt{direccion} & VARCHAR & 200 & No & No & Sí & Dirección fiscal de abastecimiento. \\
+        \hline
+    \end{tabular}
+    \caption{Diccionario de datos: Tabla \texttt{PROVEEDOR}.}
+    \label{tab:dict_proveedor}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|l|c|l|c|c|p{0.30\textwidth}|}
+        \hline
+        \textbf{Campo} & \textbf{Tipo} & \textbf{Long.} & \textbf{PK} & \textbf{FK} & \textbf{Nulo} & \textbf{Descripción / Restricción} \\
+        \hline
+        \texttt{id\_producto} & INT & - & Sí & No & No & Identificador primario autoincremental. \\
+        \hline
+        \texttt{codigo\_barras} & VARCHAR & 30 & No & No & No & Código EAN/UPC escaneable (Único). \\
+        \hline
+        \texttt{nombre} & VARCHAR & 100 & No & No & No & Nombre comercial del producto. \\
+        \hline
+        \texttt{precio\_unitario}& DECIMAL & 10,2 & No & No & No & Precio de venta al público ($>0$). \\
+        \hline
+        \texttt{stock\_actual} & INT & - & No & No & No & Cantidad en anaquel/bodega ($\ge 0$). \\
+        \hline
+        \texttt{stock\_minimo} & INT & - & No & No & No & Nivel mínimo de alerta (\texttt{DEFAULT 5}). \\
+        \hline
+        \texttt{id\_categoria} & INT & - & No & Sí & No & Referencia a \texttt{CATEGORIA(id\_categoria)}. \\
+        \hline
+        \texttt{id\_proveedor} & INT & - & No & Sí & No & Referencia a \texttt{PROVEEDOR(id\_proveedor)}. \\
+        \hline
+    \end{tabular}
+    \caption{Diccionario de datos: Tabla \texttt{PRODUCTO}.}
+    \label{tab:dict_producto}
+\end{table}
+
+\pagebreak
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|l|c|l|c|c|p{0.30\textwidth}|}
+        \hline
+        \textbf{Campo} & \textbf{Tipo} & \textbf{Long.} & \textbf{PK} & \textbf{FK} & \textbf{Nulo} & \textbf{Descripción / Restricción} \\
+        \hline
+        \texttt{id\_cliente} & INT & - & Sí & No & No & Identificador primario autoincremental. \\
+        \hline
+        \texttt{rfc\_o\_curp} & VARCHAR & 18 & No & No & No & Identificación oficial de cliente (Único). \\
+        \hline
+        \texttt{nombre} & VARCHAR & 60 & No & No & No & Nombre(s) de la persona o razón fiscal. \\
+        \hline
+        \texttt{apellido\_paterno}& VARCHAR & 60 & No & No & No & Primer apellido del cliente. \\
+        \hline
+        \texttt{apellido\_materno}& VARCHAR & 60 & No & No & Sí & Segundo apellido del cliente. \\
+        \hline
+        \texttt{telefono} & VARCHAR & 15 & No & No & Sí & Número telefónico particular o móvil. \\
+        \hline
+        \texttt{email} & VARCHAR & 100 & No & No & Sí & Correo para envío de tickets digitales. \\
+        \hline
+    \end{tabular}
+    \caption{Diccionario de datos: Tabla \texttt{CLIENTE}.}
+    \label{tab:dict_cliente}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|l|c|l|c|c|p{0.30\textwidth}|}
+        \hline
+        \textbf{Campo} & \textbf{Tipo} & \textbf{Long.} & \textbf{PK} & \textbf{FK} & \textbf{Nulo} & \textbf{Descripción / Restricción} \\
+        \hline
+        \texttt{id\_venta} & INT & - & Sí & No & No & Identificador primario de venta. \\
+        \hline
+        \texttt{folio} & VARCHAR & 20 & No & No & No & Folio fiscal único (Ej: \texttt{V-2026-0001}). \\
+        \hline
+        \texttt{fecha\_registro}& DATETIME & - & No & No & No & Fecha y hora (\texttt{DEFAULT CURRENT\_TIMESTAMP}). \\
+        \hline
+        \texttt{subtotal} & DECIMAL & 10,2 & No & No & No & Importe neto antes de gravámenes. \\
+        \hline
+        \texttt{iva} & DECIMAL & 10,2 & No & No & No & Impuesto al valor agregado liquidado. \\
+        \hline
+        \texttt{total} & DECIMAL & 10,2 & No & No & No & Monto final a cobrar ($>0$). \\
+        \hline
+        \texttt{metodo\_pago} & VARCHAR & 20 & No & No & No & \texttt{CHECK} ('EFECTIVO','TARJETA','TRANSFERENCIA'). \\
+        \hline
+        \texttt{id\_cliente} & INT & - & No & Sí & No & Referencia a \texttt{CLIENTE(id\_cliente)}. \\
+        \hline
+    \end{tabular}
+    \caption{Diccionario de datos: Tabla \texttt{VENTA}.}
+    \label{tab:dict_venta}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|l|c|l|c|c|p{0.30\textwidth}|}
+        \hline
+        \textbf{Campo} & \textbf{Tipo} & \textbf{Long.} & \textbf{PK} & \textbf{FK} & \textbf{Nulo} & \textbf{Descripción / Restricción} \\
+        \hline
+        \texttt{id\_detalle} & INT & - & Sí & No & No & Identificador de partida en el ticket. \\
+        \hline
+        \texttt{id\_venta} & INT & - & No & Sí & No & Referencia a la cabecera \texttt{VENTA(id\_venta)}. \\
+        \hline
+        \texttt{id\_producto} & INT & - & No & Sí & No & Referencia a \texttt{PRODUCTO(id\_producto)}. \\
+        \hline
+        \texttt{cantidad} & INT & - & No & No & No & Piezas vendidas (\texttt{CHECK cantidad > 0}). \\
+        \hline
+        \texttt{precio\_unitario}& DECIMAL & 10,2 & No & No & No & Precio congelado al instante de la venta. \\
+        \hline
+        \texttt{importe} & DECIMAL & 10,2 & No & No & No & Resultado de \texttt{cantidad * precio\_unitario}. \\
+        \hline
+    \end{tabular}
+    \caption{Diccionario de datos: Tabla \texttt{DETALLE\_VENTA}.}
+    \label{tab:dict_detalle_venta}
+\end{table}
+\pagebreak
+\subsection{\color{colorESCOM}{Modelo Entidad-Relación (E-R)}}
+El diseño conceptual del sistema formaliza las entidades del dominio de inventario y ventas, sus atributos atómicos, sus identificadores únicos y las relaciones binarias que las vinculan, definiendo cardinalidades mínimas y máximas $(min, max)$ bajo la notación estructural estándar de Chen/Korth:
+
+\subsubsection*{1. Especificación Estructural de Entidades y Atributos}
+\begin{itemize}
+    \item \textbf{CATEGORIA:}
+    \begin{itemize}
+        \item \textit{Clave Primaria (PK):} \underline{\texttt{id\_categoria}} (Atributo simple, artificial).
+        \item \textit{Atributo Candidato / Alterno:} \texttt{nombre} (Atributo monovaluado, único).
+        \item \textit{Atributos Descriptivos:} \texttt{descripcion} (opcional), \texttt{estado} (booleano).
+    \end{itemize}
+    
+    \item \textbf{PROVEEDOR:}
+    \begin{itemize}
+        \item \textit{Clave Primaria (PK):} \underline{\texttt{id\_proveedor}} (Atributo simple, artificial).
+        \item \textit{Atributo Candidato / Alterno:} \texttt{rfc} (Cadena fiscal única de 13 caracteres).
+        \item \textit{Atributos Descriptivos:} \texttt{razon\_social}, \texttt{telefono}, \texttt{email}, \texttt{direccion}.
+    \end{itemize}
+
+    \item \textbf{PRODUCTO:}
+    \begin{itemize}
+        \item \textit{Clave Primaria (PK):} \underline{\texttt{id\_producto}} (Atributo simple, artificial).
+        \item \textit{Atributo Candidato / Alterno:} \texttt{codigo\_barras} (EAN/UPC escaneable, único).
+        \item \textit{Atributos Descriptivos:} \texttt{nombre}, \texttt{precio\_unitario} ($>0$), \texttt{stock\_actual} ($\ge 0$), \texttt{stock\_minimo}.
+    \end{itemize}
+
+    \item \textbf{CLIENTE:}
+    \begin{itemize}
+        \item \textit{Clave Primaria (PK):} \underline{\texttt{id\_cliente}} (Atributo simple, artificial).
+        \item \textit{Atributo Candidato / Alterno:} \texttt{rfc\_o\_curp} (Documento legal único).
+        \item \textit{Atributos Descriptivos:} \texttt{nombre}, \texttt{apellido\_paterno}, \texttt{apellido\_materno} (opcional), \texttt{telefono}, \texttt{email}.
+    \end{itemize}
+
+    \item \textbf{VENTA:}
+    \begin{itemize}
+        \item \textit{Clave Primaria (PK):} \underline{\texttt{id\_venta}} (Atributo simple, artificial).
+        \item \textit{Atributo Candidato / Alterno:} \texttt{folio} (Folio fiscal consecutivo único).
+        \item \textit{Atributos Descriptivos:} \texttt{fecha\_registro}, \texttt{subtotal}, \texttt{iva}, \texttt{total}, \texttt{metodo\_pago} (restringido).
+    \end{itemize}
+
+    \item \textbf{DETALLE\_VENTA (Entidad Débil / Intermedia asociativa):}
+    \begin{itemize}
+        \item \textit{Clave Primaria (PK):} \underline{\texttt{id\_detalle}} (Atributo simple, sustituto).
+        \item \textit{Atributos Propios de la Instancia Transaccional:} \texttt{cantidad} ($>0$), \texttt{precio\_unitario} (precio histórico congelado), \texttt{importe} (total por renglón).
+    \end{itemize}
+\end{itemize}
+
+\subsubsection*{2. Relaciones, Semántica y Cardinalidades del Negocio}
+\begin{enumerate}
+    \item \textbf{CATEGORIA -- CLASIFICA -- PRODUCTO:}
+    \begin{itemize}
+        \item \textit{Semántica:} Una categoría agrupa uno o muchos productos en el catálogo; un producto pertenece obligatoriamente a una única categoría.
+        \item \textit{Cardinalidad:} CATEGORIA $(1, N)$ $\longleftrightarrow$ $(1, 1)$ PRODUCTO (Relación $1:N$).
+    \end{itemize}
+
+    \item \textbf{PROVEEDOR -- SUMINISTRA -- PRODUCTO:}
+    \begin{itemize}
+        \item \textit{Semántica:} Un proveedor mayorista distribuye uno o muchos productos; cada producto posee un proveedor de abastecimiento directo registrado.
+        \item \textit{Cardinalidad:} PROVEEDOR $(1, N)$ $\longleftrightarrow$ $(1, 1)$ PRODUCTO (Relación $1:N$).
+    \end{itemize}
+
+    \item \textbf{CLIENTE -- REALIZA -- VENTA:}
+    \begin{itemize}
+        \item \textit{Semántica:} Un cliente puede registrar cero compras o acumular múltiples compras a lo largo del tiempo; una venta es efectuada por un cliente debidamente registrado o mediante el cliente genérico de mostrador.
+        \item \textit{Cardinalidad:} CLIENTE $(0, N)$ $\longleftrightarrow$ $(1, 1)$ VENTA (Relación $1:N$).
+    \end{itemize}
+
+    \item \textbf{VENTA -- CONTIENE -- DETALLE\_VENTA:}
+    \begin{itemize}
+        \item \textit{Semántica:} Una venta se compone necesariamente de al menos un renglón de detalle de producto y puede contener múltiples partidas; cada línea de detalle pertenece exclusivamente a una cabecera de ticket.
+        \item \textit{Cardinalidad:} VENTA $(1, N)$ $\longleftrightarrow$ $(1, 1)$ DETALLE\_VENTA (Relación $1:N$).
+    \end{itemize}
+
+    \item \textbf{PRODUCTO -- FIGURA\_EN -- DETALLE\_VENTA:}
+    \begin{itemize}
+        \item \textit{Semántica:} Un producto del catálogo puede no haberse vendido nunca o bien figurar en múltiples partidas de diferentes ventas; cada renglón de venta hace referencia a un producto específico.
+        \item \textit{Cardinalidad:} PRODUCTO $(0, N)$ $\longleftrightarrow$ $(1, 1)$ DETALLE\_VENTA (Relación $1:N$).
+        \item \textit{Nota Arquitectónica:} La composición de las relaciones \textbf{CONTIENE} y \textbf{FIGURA\_EN} resuelve de manera normalizada la relación intrínseca de muchos a muchos ($M:N$) entre \textbf{VENTA} y \textbf{PRODUCTO}.
+    \end{itemize}
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{imagenes/modelo-E-R.png}
+    \caption{Diagrama visual del modelo E-R .}
+    \label{fig:modelo-E-R}
+\end{figure}
+
+\pagebreak
+
+\subsection{\color{colorESCOM}{Representación Relacional}}
+A partir de la transformación formal de las reglas del modelo conceptual Entidad-Relación, se derivó el esquema relacional en Tercera Forma Normal (3FN). En esta representación, las claves primarias se indican con \underline{subrayado simple} y las claves foráneas mediante \textit{cursiva}:
+
+\begin{enumerate}
+    \item \textbf{CATEGORIA}(\underline{id\_categoria}, nombre, descripcion, estado)
+    \begin{itemize}
+        \item \textbf{Clave Primaria (PK):} \texttt{id\_categoria}
+        \item \textbf{Claves Alternas / Candidatas:} \texttt{nombre} (Restricción de unicidad \texttt{UNIQUE}).
+    \end{itemize}
+
+    \item \textbf{PROVEEDOR}(\underline{id\_proveedor}, rfc, razon\_social, telefono, email, direccion)
+    \begin{itemize}
+        \item \textbf{Clave Primaria (PK):} \texttt{id\_proveedor}
+        \item \textbf{Claves Alternas / Candidatas:} \texttt{rfc} (Restricción de unicidad \texttt{UNIQUE}).
+    \end{itemize}
+
+    \item \textbf{PRODUCTO}(\underline{id\_producto}, codigo\_barras, nombre, precio\_unitario, stock\_actual, stock\_minimo, \textit{id\_categoria}, \textit{id\_proveedor})
+    \begin{itemize}
+        \item \textbf{Clave Primaria (PK):} \texttt{id\_producto}
+        \item \textbf{Claves Alternas / Candidatas:} \texttt{codigo\_barras} (\texttt{UNIQUE}).
+        \item \textbf{Claves Foráneas (FK):}
+        \begin{itemize}
+            \item \texttt{PRODUCTO.id\_categoria} $\rightarrow$ referencia a \texttt{CATEGORIA(id\_categoria)}
+            \item \texttt{PRODUCTO.id\_proveedor} $\rightarrow$ referencia a \texttt{PROVEEDOR(id\_proveedor)}
+        \end{itemize}
+        \item \textbf{Reglas de Integridad Referencial:} \texttt{ON UPDATE CASCADE}, \texttt{ON DELETE RESTRICT}.
+    \end{itemize}
+
+    \item \textbf{CLIENTE}(\underline{id\_cliente}, rfc\_o\_curp, nombre, apellido\_paterno, apellido\_materno, telefono, email)
+    \begin{itemize}
+        \item \textbf{Clave Primaria (PK):} \texttt{id\_cliente}
+        \item \textbf{Claves Alternas / Candidatas:} \texttt{rfc\_o\_curp} (\texttt{UNIQUE}).
+    \end{itemize}
+
+    \item \textbf{VENTA}(\underline{id\_venta}, folio, fecha\_registro, subtotal, iva, total, metodo\_pago, \textit{id\_cliente})
+    \begin{itemize}
+        \item \textbf{Clave Primaria (PK):} \texttt{id\_venta}
+        \item \textbf{Claves Alternas / Candidatas:} \texttt{folio} (\texttt{UNIQUE}).
+        \item \textbf{Claves Foráneas (FK):}
+        \begin{itemize}
+            \item \texttt{VENTA.id\_cliente} $\rightarrow$ referencia a \texttt{CLIENTE(id\_cliente)}
+        \end{itemize}
+        \item \textbf{Reglas de Integridad Referencial:} \texttt{ON UPDATE CASCADE}, \texttt{ON DELETE RESTRICT}.
+    \end{itemize}
+
+    \item \textbf{DETALLE\_VENTA}(\underline{id\_detalle}, \textit{id\_venta}, \textit{id\_producto}, cantidad, precio\_unitario, importe)
+    \begin{itemize}
+        \item \textbf{Clave Primaria (PK):} \texttt{id\_detalle}
+        \item \textbf{Claves Foráneas (FK):}
+        \begin{itemize}
+            \item \texttt{DETALLE\_VENTA.id\_venta} $\rightarrow$ referencia a \texttt{VENTA(id\_venta)} (\texttt{ON DELETE CASCADE})
+            \item \texttt{DETALLE\_VENTA.id\_producto} $\rightarrow$ referencia a \texttt{PRODUCTO(id\_producto)} (\texttt{ON DELETE RESTRICT})
+        \end{itemize}
+    \end{itemize}
+\end{enumerate}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|l|p{0.24\textwidth}|p{0.24\textwidth}|l|}
+        \hline
+        \textbf{Tabla Origen} & \textbf{Columna FK} & \textbf{Tabla Destino Referenciada} & \textbf{Columna PK Destino} & \textbf{Cardinalidad} \\
+        \hline
+        \texttt{PRODUCTO} & \texttt{id\_categoria} & \texttt{CATEGORIA} & \texttt{id\_categoria} & $N:1$ \\
+        \hline
+        \texttt{PRODUCTO} & \texttt{id\_proveedor} & \texttt{PROVEEDOR} & \texttt{id\_proveedor} & $N:1$ \\
+        \hline
+        \texttt{VENTA} & \texttt{id\_cliente} & \texttt{CLIENTE} & \texttt{id\_cliente} & $N:1$ \\
+        \hline
+        \texttt{DETALLE\_VENTA} & \texttt{id\_venta} & \texttt{VENTA} & \texttt{id\_venta} & $N:1$ (Cascada) \\
+        \hline
+        \texttt{DETALLE\_VENTA} & \texttt{id\_producto} & \texttt{PRODUCTO} & \texttt{id\_producto} & $N:1$ \\
+        \hline
+    \end{tabular}
+    \caption{Mapa de relaciones, claves foráneas y cardinalidades del esquema relacional.}
+    \label{tab:mapa_relaciones}
+\end{table}
+\subsection{\color{colorESCOM}{Comprobación y Justificación de la Tercera Forma Normal (3FN)}}
+Para garantizar la integridad transaccional, eliminar la redundancia de datos y prevenir anomalías de inserción, actualización y borrado, el esquema relacional de \texttt{supermercado\_db} fue diseñado satisfaciendo las reglas formales de normalización de Edgar F. Codd. A continuación se demuestra formalmente el cumplimiento de cada una de las tres primeras formas normales:
+
+\subsubsection*{1. Cumplimiento de la Primera Forma Normal (1FN)}
+Una relación está en 1FN si y solo si todos sus atributos contienen valores atómicos (indivisibles) y no existen grupos repetitivos ni atributos multivaluados:
+\begin{itemize}
+    \item \textbf{Atomicidad de Atributos:} Cada columna almacena un único valor elemental por fila. En la tabla \texttt{CLIENTE}, los nombres y apellidos se dividieron explícitamente en \texttt{nombre}, \texttt{apellido\_paterno} y \texttt{apellido\_materno} en lugar de un campo de texto compuesto.
+    \item \textbf{Ausencia de Colecciones o Listas:} En lugar de almacenar múltiples productos vendidos dentro de un campo de texto o arreglo separado por comas en la tabla \texttt{VENTA}, se segregó la entidad débil \texttt{DETALLE\_VENTA}, donde cada tupla representa un artículo individualmente adquirido.
+    \item \textbf{Identificador Único:} Cada relación cuenta con una clave primaria declarada (\texttt{PK}) que garantiza que ninguna tupla esté duplicada.
+\end{itemize}
+
+\subsubsection*{2. Cumplimiento de la Segunda Forma Normal (2FN)}
+Una relación está en 2FN si ya se encuentra en 1FN y ningún atributo no clave depende funcionalmente de una parte propia de la clave primaria (eliminación de dependencias parciales). Esta regla aplica de forma crítica en tablas con claves compuestas:
+\begin{itemize}
+    \item \textbf{Tablas con PK Simple:} En \texttt{CATEGORIA}, \texttt{PROVEEDOR}, \texttt{PRODUCTO}, \texttt{CLIENTE} y \texttt{VENTA}, la clave primaria es un identificador artificial simple (\texttt{id\_...}). Al no existir claves primarias compuestas, toda dependencia funcional hacia los atributos no clave es forzosamente total sobre la clave completa, cumpliendo trivialmente 2FN.
+    \item \textbf{Tabla \texttt{DETALLE\_VENTA}:} Aunque conceptualmente modela una relación con clave compuesta $(\text{\texttt{id\_venta}}, \text{\texttt{id\_producto}})$, se introdujo un identificador sustituto propio (\texttt{id\_detalle}). Atributos como \texttt{cantidad} y \texttt{importe} dependen enteramente de la partida específica de la venta; datos propios del producto (como su nombre o descripción) no se duplicaron en el detalle, preservando la dependencia total.
+\end{itemize}
+
+\subsubsection*{3. Cumplimiento de la Tercera Forma Normal (3FN)}
+Una relación está en 3FN si está en 2FN y ningún atributo no clave depende transitivamente de la clave primaria. Formalmente, para cada dependencia funcional no trivial $X \rightarrow Y$, se cumple que $X$ es una superclave o $Y$ es un atributo primo (pertenece a una clave candidata):
+\begin{itemize}
+    \item \textbf{Desacoplamiento Categoría-Proveedor en \texttt{PRODUCTO}:} En la tabla \texttt{PRODUCTO}, los atributos descriptivos de la categoría (nombre y descripción de categoría) y del proveedor (razón social, RFC, teléfono) no se incluyeron en la tabla física. Si se hubiesen incluido, existiría una dependencia transitiva:
+    $$\text{\texttt{id\_producto}} \rightarrow \text{\texttt{id\_categoria}} \rightarrow \text{\texttt{nombre\_categoria}}$$
+    Al aislar \texttt{CATEGORIA} y \texttt{PROVEEDOR} en sus propias relaciones y dejar únicamente las claves foráneas (\texttt{FK}), se eliminaron todas las dependencias transitivas.
+    \item \textbf{Desacoplamiento Cliente en \texttt{VENTA}:} La tabla \texttt{VENTA} contiene únicamente la referencia foránea \texttt{id\_cliente}. El nombre, teléfono y RFC del cliente residen en \texttt{CLIENTE}, evitando redundancia y la dependencia transitiva:
+    $$\text{\texttt{id\_venta}} \rightarrow \text{\texttt{id\_cliente}} \rightarrow \text{\texttt{rfc\_o\_curp}}$$
+    \item \textbf{Preservación Histórica de Precios:} En \texttt{DETALLE\_VENTA}, almacenar \texttt{precio\_unitario} no es una dependencia transitiva del producto, sino un dato histórico del instante de la transacción. Si el precio del producto cambia en el catálogo (\texttt{PRODUCTO}), el importe facturado en el pasado no se ve alterado, manteniendo la inmutabilidad transaccional.
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|p{0.25\textwidth}|p{0.26\textwidth}|p{0.22\textwidth}|}
+        \hline
+        \textbf{Tabla} & \textbf{Validación 1FN (Atomicidad)} & \textbf{Validación 2FN (Dependencia Total)} & \textbf{Validación 3FN (Sin Transitividad)} \\
+        \hline
+        \textbf{\texttt{CATEGORIA}} & Valores atómicos; sin listas ni arreglos. & PK simple (\texttt{id\_categoria}); dependencia total directa. & No contiene atributos ajenos a la categoría. \\
+        \hline
+        \textbf{\texttt{PROVEEDOR}} & RFC y teléfonos únicos y escalares. & PK simple (\texttt{id\_proveedor}); todos los campos dependen de la PK. & Datos fiscales dependen exclusivamente del proveedor. \\
+        \hline
+        \textbf{\texttt{PRODUCTO}} & Códigos y precios numéricos elementales. & PK simple (\texttt{id\_producto}); stock y precio dependen del producto. & Categorías y proveedores vinculados solo por FK foránea. \\
+        \hline
+        \textbf{\texttt{CLIENTE}} & Nombres desglosados atómicamente. & PK simple (\texttt{id\_cliente}); datos personales ligados a la ID. & Sin atributos derivados o transitivos. \\
+        \hline
+        \textbf{\texttt{VENTA}} & Folio e importes escalares independientes. & PK simple (\texttt{id\_venta}); total y fecha dependen de la venta. & Datos del cliente no se duplican; referenciados vía FK. \\
+        \hline
+        \textbf{\texttt{DETALLE\_VENTA}} & Cada fila es una partida atómica del ticket. & Cantidad y precio congelado dependen de la línea de detalle. & El catálogo de productos no se replica en la línea de venta. \\
+        \hline
+    \end{tabular}
+    \caption{Matriz de comprobación de las Formas Normales (1FN, 2FN y 3FN) en el esquema relacional.}
+    \label{tab:comprobacion_3fn}
+\end{table}
+\pagebreak
+\subsection{\color{colorESCOM}{Script SQL de Creación y Poblado}}
+El siguiente código representa la materialización física del esquema relacional implementado en MySQL/MariaDB bajo el motor transaccional InnoDB:
+
+\begin{lstlisting}[caption={Script SQL de creación DDL.}]
+DROP DATABASE IF EXISTS supermercado_db;
+CREATE DATABASE supermercado_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE supermercado_db;
+
+CREATE TABLE CATEGORIA (
+    id_categoria INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    descripcion VARCHAR(255) NULL,
+    estado BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE PROVEEDOR (
+    id_proveedor INT AUTO_INCREMENT PRIMARY KEY,
+    rfc VARCHAR(13) NOT NULL UNIQUE,
+    razon_social VARCHAR(100) NOT NULL,
+    telefono VARCHAR(15) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    direccion VARCHAR(200) NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE PRODUCTO (
+    id_producto INT AUTO_INCREMENT PRIMARY KEY,
+    codigo_barras VARCHAR(30) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    precio_unitario DECIMAL(10,2) NOT NULL CHECK (precio_unitario > 0),
+    stock_actual INT NOT NULL CHECK (stock_actual >= 0),
+    stock_minimo INT NOT NULL DEFAULT 5,
+    id_categoria INT NOT NULL,
+    id_proveedor INT NOT NULL,
+    FOREIGN KEY (id_categoria) REFERENCES CATEGORIA (id_categoria) ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (id_proveedor) REFERENCES PROVEEDOR (id_proveedor) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE CLIENTE (
+    id_cliente INT AUTO_INCREMENT PRIMARY KEY,
+    rfc_o_curp VARCHAR(18) NOT NULL UNIQUE,
+    nombre VARCHAR(60) NOT NULL,
+    apellido_paterno VARCHAR(60) NOT NULL,
+    apellido_materno VARCHAR(60) NULL,
+    telefono VARCHAR(15) NULL,
+    email VARCHAR(100) NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE VENTA (
+    id_venta INT AUTO_INCREMENT PRIMARY KEY,
+    folio VARCHAR(20) NOT NULL UNIQUE,
+    fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    subtotal DECIMAL(10,2) NOT NULL,
+    iva DECIMAL(10,2) NOT NULL,
+    total DECIMAL(10,2) NOT NULL,
+    metodo_pago VARCHAR(20) NOT NULL CHECK (metodo_pago IN ('EFECTIVO', 'TARJETA', 'TRANSFERENCIA')),
+    id_cliente INT NOT NULL,
+    FOREIGN KEY (id_cliente) REFERENCES CLIENTE (id_cliente) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE DETALLE_VENTA (
+    id_detalle INT AUTO_INCREMENT PRIMARY KEY,
+    id_venta INT NOT NULL,
+    id_producto INT NOT NULL,
+    cantidad INT NOT NULL CHECK (cantidad > 0),
+    precio_unitario DECIMAL(10,2) NOT NULL,
+    importe DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (id_venta) REFERENCES VENTA (id_venta) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_producto) REFERENCES PRODUCTO (id_producto) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Script SQL de poblado DML.}]
+
+USE supermercado_db;
+    
+-- POBLADO DE DATOS (DML)
+INSERT INTO CATEGORIA (nombre, descripcion, estado) VALUES
+('Lácteos y Huevos', 'Productos refrigerados derivados de leche y huevo', TRUE),
+('Abarrotes y Granos', 'Alimentos secos, pastas, cereales y enlatados', TRUE),
+('Frutas y Verduras', 'Perecederos agrícolas frescos y de temporada', TRUE),
+('Limpieza del Hogar', 'Artículos detergentes, desinfectantes y jarciería', TRUE);
+
+INSERT INTO PROVEEDOR (rfc, razon_social, telefono, email, direccion) VALUES
+('LAL850212AB1', 'Lala Distribuidora S.A. de C.V.', '5551234567', 'contacto@lala.com.mx', 'Calz. Vallejo 120, CDMX'),
+('BIM760815XY9', 'Grupo Bimbo S.A.B. de C.V.', '5559876543', 'pedidos@bimbo.com', 'Prol. Paseo Reforma 1000, CDMX'),
+('COL920310JK3', 'Colgate-Palmolive S.A. de C.V.', '5554567890', 'atencion@colpal.com', 'Av. Ejército Nacional 843, CDMX');
+
+INSERT INTO PRODUCTO (codigo_barras, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES
+('7501020512341', 'Leche Entera 1L', 26.50, 150, 20, 1, 1),
+('7501000112233', 'Pan Blanco 680g', 42.00, 80, 15, 2, 2),
+('7501035914567', 'Detergente Multiusos 1L', 38.50, 45, 10, 4, 3),
+('7501020598765', 'Queso Panela 400g', 58.00, 30, 8, 1, 1);
+
+INSERT INTO CLIENTE (rfc_o_curp, nombre, apellido_paterno, apellido_materno, telefono, email) VALUES
+('XAXX010101000', 'Público', 'General', 'Ventas', '5500000000', 'ventas@supermarket.com'),
+('GARC991006HDF', 'Carlos', 'García', 'López', '5511223344', 'carlos.garcia@email.com'),
+('MERN980514MDF', 'Natalia', 'Mendoza', 'Rojas', '5599887766', 'natalia.mendoza@email.com');
+
+INSERT INTO VENTA (folio, fecha_registro, subtotal, iva, total, metodo_pago, id_cliente) VALUES
+('V-2026-0001', '2026-09-08 10:30:00', 95.00, 15.20, 110.20, 'EFECTIVO', 1),
+('V-2026-0002', '2026-09-09 14:15:22', 42.00, 6.72, 48.72, 'TARJETA', 2),
+('V-2026-0003', '2026-09-10 18:45:10', 123.00, 19.68, 142.68, 'TRANSFERENCIA', 3);
+
+INSERT INTO DETALLE_VENTA (id_venta, id_producto, cantidad, precio_unitario, importe) VALUES
+(1, 1, 2, 26.50, 53.00),
+(1, 2, 1, 42.00, 42.00),
+(2, 2, 1, 42.00, 42.00),
+(3, 3, 1, 38.50, 38.50),
+(3, 1, 1, 26.50, 26.50),
+(3, 4, 1, 58.00, 58.00);
+\end{lstlisting}
+
+\pagebreak
+
+\subsection{\color{colorESCOM}{Evidencias de Ejecución}}
+Se ejecutó el script completo en el motor de base de datos MySQL Workbench / consola de comandos, validando la creación de las seis entidades y el conteo de registros consistentes.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{imagenes/evidencia_tablas_creadas.png}
+    \caption{Evidencia de la creación física de tablas y llaves foráneas en el SGBD.}
+    \label{fig:evidencia_ddl}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{imagenes/evidencia_poblado_CATEGORIA.png}
+    \caption{Evidencia de inserción exitosa de registros de la tabla CATEGORIA sin violaciones de integridad referencial.}
+    \label{fig:evidencia_dml}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{imagenes/evidencia_poblado_PROVEEDOR.png}
+    \caption{Evidencia de inserción exitosa de registros de la tabla PROVEEDOR sin violaciones de integridad referencial.}
+    \label{fig:evidencia_dml}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{imagenes/evidencia_poblado_PRODUCTO.png}
+    \caption{Evidencia de inserción exitosa de registros de la tabla PRODUCTO sin violaciones de integridad referencial.}
+    \label{fig:evidencia_dml}
+\end{figure}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{imagenes/evidencia_poblado_CLIENTE.png}
+    \caption{Evidencia de inserción exitosa de registros de la tabla CLIENTE sin violaciones de integridad referencial.}
+    \label{fig:evidencia_dml}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{imagenes/evidencia_poblado_VENTA.png}
+    \caption{Evidencia de inserción exitosa de registros de la tabla VENTA sin violaciones de integridad referencial.}
+    \label{fig:evidencia_dml}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{imagenes/evidencia_poblado_DETALLE_VENTA.png}
+    \caption{Evidencia de inserción exitosa de registros de la tabla DETALLE VENTA sin violaciones de integridad referencial.}
+    \label{fig:evidencia_dml}
+\end{figure}
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Conclusiones}}
+
+El diseño de la base de datos para el sistema de supermercado permitió estructurar una solución robusta y normalizada, separando claramente los catálogos estáticos de las transacciones dinámicas de compra y venta. Modelar el problema desde el principio en Tercera Forma Normal aseguró que no existan inconsistencias de datos, garantizando que el stock y los importes de venta reflejen fielmente las operaciones del negocio.
+
+Durante el proceso de diseño y ejecución técnica en MySQL se presentaron diversos retos y posibles errores que requirieron ajustes específicos:
+\begin{enumerate}
+    \item \textbf{Orden en la Creación y Poblado de Tablas (Integridad Referencial):} Al intentar poblar inicialmente la tabla \texttt{PRODUCTO} o \texttt{VENTA}, el gestor arrojaba el error de violación de llave foránea (\textit{Error 1452: Cannot add or update a child row: a foreign key constraint fails}). Esto se resolvió estructurando el script de forma estrictamente secuencial: primero las tablas padre independientes (\texttt{CATEGORIA}, \texttt{PROVEEDOR} y \texttt{CLIENTE}) y posteriormente las tablas dependientes (\texttt{PRODUCTO}, \texttt{VENTA} y \texttt{DETALLE\_VENTA}).
+    \item \textbf{Eliminación en Cascada vs. Restricción:} Se decidió utilizar la política \texttt{ON DELETE RESTRICT} en productos y categorías para evitar que se eliminen del catálogo artículos que ya figuren en tickets de ventas pasadas, protegiendo el historial fiscal de la empresa.
+    \item \textbf{Tipos de Datos Monetarios:} Se evitó el uso de tipos de coma flotante (\texttt{FLOAT} o \texttt{DOUBLE}) por su conocida pérdida de precisión en operaciones contables, optando estrictamente por \texttt{DECIMAL(10,2)} para montos, precios e importes de IVA.
+\end{enumerate}
+
+Este primer avance sienta una base de datos sólida y extensible sobre la cual será directo acoplar, en las siguientes entregas, los modelos de usuarios, autenticación y los controladores web de la aplicación.
+
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Referencias Bibliográficas}}
+\color{colorESCOM}{
+	\begin{thebibliography}{10}
+		\bibitem[Silberschatz, 2020]{DatabaseConcepts}
+		Abraham Silberschatz, Henry F. Korth, S. Sudarshan.
+		\newblock {\em Database System Concepts} (7.ª ed.).
+		\newblock McGraw-Hill Education, 2020.
+
+		\bibitem[Elmasri, 2017]{ElmasriNavathe}
+		Ramez Elmasri, Shamkant B. Navathe.
+		\newblock {\em Fundamentals of Database Systems} (7.ª ed.).
+		\newblock Pearson, 2017.
+        \bibitem[Codd, 1970]{CoddRelational}
+		Edgar F. Codd.
+		\newblock {\em A Relational Model of Data for Large Shared Data Banks}.
+		\newblock Communications of the ACM, 13(6): 377--387, 1970.
+		\bibitem[MySQL, 2024]{MySQLDoc}
+		Oracle Corporation.
+		\newblock {\em MySQL 8.0 Reference Manual: InnoDB Storage Engine and Foreign Keys}.
+		\newblock Oracle Technology Network, 2024.
+	\end{thebibliography}
+}
+
+\end{document}

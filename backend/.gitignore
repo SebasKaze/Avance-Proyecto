@@ -1,0 +1,13 @@
+target/
+.mvn/timing.properties
+.env
+.env.local
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+.env.example
+backend/.env
+backend/.env.local
