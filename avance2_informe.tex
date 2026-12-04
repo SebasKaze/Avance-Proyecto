@@ -1,0 +1,411 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[fleqn]{mathtools}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{latexsym}
+\usepackage{graphicx}
+\usepackage{nccmath}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+
+% Columnas con ajuste de linea y alineacion a la izquierda para evitar cortes
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0, 0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5, 1.0}
+\definecolor{colorPlaceholderBg}{rgb}{0.96, 0.97, 0.99}
+\definecolor{colorPlaceholderBorder}{rgb}{0.45, 0.55, 0.70}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=colorIPN,
+    urlcolor=colorESCOM,
+    citecolor=colorESCOM
+}
+
+\graphicspath{ {imagenes/} }
+
+% Evita error de epstopdf-base si MiKTeX local no tiene instalado grfext.sty
+% (todas las evidencias de este documento son PNG/JPG, no EPS).
+\makeatletter
+\IfFileExists{grfext.sty}{}{\@namedef{ver@epstopdf-base.sty}{}}
+\makeatother
+
+% Comando auxiliar para marcar el espacio reservado de capturas pendientes.
+% Cuando tengas cada imagen lista en la carpeta imagenes/, reemplaza la llamada
+% \placeholderfigura{...}{...} por:
+% \includegraphics[width=0.88\textwidth]{imagenes/<nombre_archivo>.png}
+\newcommand{\placeholderfigura}[2]{%
+    \fcolorbox{colorPlaceholderBorder}{colorPlaceholderBg}{%
+        \begin{minipage}[c][5.2cm][c]{0.88\textwidth}
+            \centering
+            {\large\bfseries\color{colorIPN}[ ESPACIO RESERVADO PARA CAPTURA DE EVIDENCIA ]}\\[0.45cm]
+            {\small\textbf{Archivo sugerido:} \texttt{#1}}\\[0.3cm]
+            {\small\color{black!75}\textit{#2}}
+        \end{minipage}%
+    }%
+}
+
+\begin{document}
+%#########################################################
+\begin{titlepage}
+	\centering
+	{ \huge \bfseries \color{colorIPN}{Instituto Politécnico Nacional} \par}
+	{ \Large \bfseries \color{colorESCOM}{Escuela Superior de Cómputo} \par }
+	\vspace{1cm}
+	{\huge\Large \color{colorIPN}{Web Client and Backend Development Framework | Tecnologías para el Desarrollo de Aplicaciones Web}\par}
+	\vspace{1.5cm}
+	{\huge\Large \color{colorESCOM}{Segundo Avance de Proyecto: Implementación de API REST en Spring Boot, Persistencia en la Nube y Despliegue (SuperMarket Express)}\par}
+	\vspace{2cm}
+	{\Large\itshape \color{colorIPN}{Profesor: Dr. José Asunción Enríquez Zárate}\par} \hfill \break
+	\vspace{1.5cm}
+	{\Large\bfseries \color{colorIPN}{Integrantes del Equipo:}\par} \vspace{0.3cm}
+	{\large\itshape \color{colorIPN}{Acevedo Cardenas Anthony Gael\\Cervantes Hernández Lucia Yoltzin\\Quevedo Hernández Angélica Alejandra\\}\par} \hfill \break
+	{\Large\itshape \color{colorIPN}{Grupo: 7CM2} \par}
+	\vfill
+	{\large \color{colorIPN}{\today}\par}
+	\vfill
+\end{titlepage}
+
+\renewcommand\lstlistingname{Código}
+
+\lstset{
+	basicstyle=\scriptsize\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=single,
+	tabsize=2,
+	columns=fixed,
+	showstringspaces=false,
+	showtabs=false,
+	keepspaces,
+	breaklines=true,
+	commentstyle=\color{Violet},
+	keywordstyle=\color{colorIPN}\bfseries,
+	stringstyle=\color{colorESCOM},
+	extendedchars=true,
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\tableofcontents
+\pagebreak
+\listoffigures
+\pagebreak
+\listoftables
+\pagenumbering{arabic}
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Introducción}}
+En el primer avance del proyecto \textbf{SuperMarket Express} se definió el diseño conceptual, lógico y físico de una base de datos relacional normalizada en Tercera Forma Normal (3FN) para resolver la gestión de inventario, catálogo de productos, proveedores, clientes y transacciones de venta de un supermercado.
+
+En este \textbf{Segundo Avance} dicho modelo evoluciona hacia una arquitectura de software empresarial completamente funcional y desplegada en la nube. La solución incorpora un servidor backend desarrollado con \textbf{Spring Boot 3.5.7 (Java 21)}, la migración de la base de datos local MySQL hacia una instancia administrada de \textbf{PostgreSQL en Supabase}, la integración de servicios de infraestructura críticos ---gestión persistente de archivos y notificaciones automáticas por correo electrónico mediante \textbf{Gmail SMTP}---, la documentación interactiva automatizada con \textbf{OpenAPI 3 / Swagger UI} y su publicación en línea mediante contenedores \textbf{Docker} en \textbf{Render}.
+
+\subsection{\color{colorESCOM}{Objetivos Alcanzados}}
+\begin{enumerate}
+    \item \textbf{Persistencia en la Nube:} Migración del esquema relacional y poblado inicial hacia PostgreSQL administrado en \textbf{Supabase} (conectado mediante \textit{Session Pooler} sobre TLS).
+    \item \textbf{Backend REST en Spring Boot:} Implementación de una arquitectura en capas que cubre las 6 entidades de negocio originales (\texttt{categoria}, \texttt{proveedor}, \texttt{producto}, \texttt{cliente}, \texttt{venta} y \texttt{detalle\_venta}) más la entidad de soporte \texttt{archivo}.
+    \item \textbf{Servicios de Infraestructura:} Procesamiento, almacenamiento y recuperación persistente de archivos binarios (\texttt{BYTEA}) y envío automático de correos HTML (comprobantes de compra y alertas de stock bajo) mediante Gmail SMTP.
+    \item \textbf{Documentación Interactiva:} Integración de \texttt{springdoc-openapi-starter-webmvc-ui} para exponer todos los \textit{endpoints}, parámetros, DTOs y códigos de estado HTTP en Swagger UI.
+    \item \textbf{Despliegue Público:} Empaquetado en contenedor multi-etapa con \texttt{Dockerfile} y publicación en \textbf{Render} bajo una URL pública HTTPS.
+\end{enumerate}
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Arquitectura del Sistema Desplegado}}
+El sistema sigue una arquitectura cliente-servidor desacoplada orientada a servicios RESTful, desplegada completamente sobre infraestructura en la nube.
+
+\subsection{\color{colorESCOM}{Topología en la Nube}}
+\begin{itemize}
+    \item \textbf{Capa de Consumo / Pruebas:} Clientes HTTP, futuros clientes web o la interfaz interactiva \textbf{Swagger UI} se comunican por HTTPS con la URL pública expuesta por Render.
+    \item \textbf{Capa de Aplicación (Render + Docker):} Contenedor Linux ligero (\texttt{eclipse-temurin:21-jre-alpine}) que ejecuta el binario JAR de Spring Boot. Todas las credenciales sensibles se inyectan exclusivamente como variables de entorno en la plataforma.
+    \item \textbf{Capa de Persistencia (Supabase PostgreSQL):} Instancia PostgreSQL administrada conectada mediante \textit{HikariCP} y el \textit{Session Pooler} de Supabase (puerto TCP \texttt{5432}, \texttt{sslmode=require}), garantizando compatibilidad IPv4 y durabilidad ACID tanto de los datos relacionales como de los archivos binarios cargados.
+    \item \textbf{Capa de Notificaciones (Gmail SMTP):} Integración con \texttt{smtp.gmail.com} (puerto \texttt{587}, cifrado \texttt{STARTTLS}) a través de \texttt{JavaMailSender} y contraseña de aplicación de Google.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \placeholderfigura{imagenes/avance2\_arquitectura\_nube.png}{Inserta aquí el diagrama de arquitectura desplegada (Cliente/Swagger UI $\rightarrow$ Render Docker [Spring Boot] $\rightarrow$ Supabase PostgreSQL + Gmail SMTP).}
+    % Cuando agregues la imagen, comenta \placeholderfigura y descomenta la línea siguiente:
+    % \includegraphics[width=0.90\textwidth]{imagenes/avance2_arquitectura_nube.png}
+    \caption{Arquitectura general del sistema desplegado en la nube.}
+    \label{fig:arquitectura_nube}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Arquitectura Interna por Capas (Spring Boot)}}
+El código fuente del backend (\texttt{com.supermarket}) se organizó bajo el patrón por capas para separar responsabilidades y facilitar su mantenimiento:
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\textwidth}{|l|L{0.34\textwidth}|Y|}
+        \hline
+        \textbf{Paquete} & \textbf{Responsabilidad} & \textbf{Componentes principales} \\
+        \hline
+        \texttt{controller} & Exposición de endpoints REST, validación de entrada (\texttt{@Valid}) y anotaciones OpenAPI. & \texttt{CategoriaController}, \texttt{ProveedorController}, \texttt{ProductoController}, \texttt{ClienteController}, \texttt{VentaController}, \texttt{ArchivoController}, \texttt{NotificacionController}, \texttt{HealthController}. \\
+        \hline
+        \texttt{dto} & Contratos inmutables (\texttt{record} de Java 21) de entrada/salida con validaciones Jakarta y metadatos \texttt{@Schema}. & \texttt{CategoriaDtos}, \texttt{ProveedorDtos}, \texttt{ProductoDtos}, \texttt{ClienteDtos}, \texttt{VentaDtos}, \texttt{InfraDtos}. \\
+        \hline
+        \texttt{service} & Lógica de negocio, transacciones atómicas (\texttt{@Transactional}), cálculo de IVA, control de stock, archivos y correo. & \texttt{CategoriaService}, \texttt{ProveedorService}, \texttt{ProductoService}, \texttt{ClienteService}, \texttt{VentaService}, \texttt{ArchivoService}, \texttt{EmailService}. \\
+        \hline
+        \texttt{repository} & Acceso a datos con Spring Data JPA, consultas derivadas, \texttt{@EntityGraph} y proyecciones ligeras. & \texttt{CategoriaRepository}, \texttt{ProveedorRepository}, \texttt{ProductoRepository}, \texttt{ClienteRepository}, \texttt{VentaRepository}, \texttt{DetalleVentaRepository}, \texttt{ArchivoRepository}. \\
+        \hline
+        \texttt{model} & Entidades ORM mapeadas exactamente a las tablas de PostgreSQL (\texttt{ddl-auto=validate}). & \texttt{Categoria}, \texttt{Proveedor}, \texttt{Producto}, \texttt{Cliente}, \texttt{Venta}, \texttt{DetalleVenta}, \texttt{Archivo}, \texttt{MetodoPago}. \\
+        \hline
+        \texttt{exception} & Manejo centralizado de errores HTTP en formato JSON uniforme (\texttt{@RestControllerAdvice}). & \texttt{GlobalExceptionHandler}, \texttt{ResourceNotFoundException}, \texttt{BusinessException}, \texttt{ConflictException}. \\
+        \hline
+        \texttt{config} & Metadatos globales de OpenAPI y configuración CORS para consumo desde clientes web. & \texttt{OpenApiConfig}, \texttt{WebConfig}. \\
+        \hline
+    \end{tabularx}
+    \caption{Distribución de paquetes y responsabilidades del backend Spring Boot.}
+    \label{tab:capas_backend}
+\end{table}
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Base de Datos en la Nube y Modificaciones al Esquema}}
+
+\subsection{\color{colorESCOM}{Migración de MySQL 8.0 a PostgreSQL (Supabase)}}
+Para migrar el script original (\texttt{schema\_and\_data.sql}) al entorno administrado de Supabase se generó el archivo \texttt{schema\_and\_data\_postgres.sql}, aplicando las siguientes adaptaciones técnicas:
+
+\begin{enumerate}
+    \item \textbf{Eliminación de sentencias de instancia:} En Supabase se opera directamente dentro de la base administrada \texttt{postgres}, por lo que se sustituyeron \texttt{CREATE DATABASE}/\texttt{USE} por \texttt{DROP TABLE IF EXISTS ... CASCADE} en orden inverso de dependencias.
+    \item \textbf{Normalización de tipos y secuencias:}
+    \begin{itemize}
+        \item \texttt{INT AUTO\_INCREMENT} $\rightarrow$ \texttt{INT GENERATED BY DEFAULT AS IDENTITY} (estándar SQL compatible con \texttt{GenerationType.IDENTITY} en JPA).
+        \item \texttt{DECIMAL(10,2)} $\rightarrow$ \texttt{NUMERIC(10,2)} y \texttt{DATETIME} $\rightarrow$ \texttt{TIMESTAMP}.
+        \item Identificadores en minúsculas para alinearse con el comportamiento nativo de PostgreSQL y Hibernate 6.
+    \end{itemize}
+    \item \textbf{Refuerzo de integridad e indexación:} Se añadieron restricciones \texttt{CHECK} adicionales (\texttt{total > 0}, \texttt{subtotal >= 0}, \texttt{iva >= 0}, \texttt{stock\_minimo >= 0}, \texttt{precio\_unitario > 0} e \texttt{importe > 0} en \texttt{detalle\_venta}) e índices explícitos sobre todas las claves foráneas, dado que PostgreSQL no los crea automáticamente.
+\end{enumerate}
+
+\subsection{\color{colorESCOM}{Modificación al Modelo: Adición de la Tabla \texttt{archivo}}}
+Con respecto al diseño de 6 tablas de la primera entrega, el esquema final incorporó una séptima tabla de soporte de infraestructura llamada \texttt{archivo}. Esta decisión arquitectónica resuelve dos problemas prácticos de los despliegues modernos en la nube:
+\begin{itemize}
+    \item \textbf{Persistencia real en Render:} El sistema de archivos de los contenedores gratuitos en Render es efímero (se restablece en cada reinicio o despliegue). Almacenar los binarios en PostgreSQL (\texttt{BYTEA}) garantiza la permanencia de los archivos cargados.
+    \item \textbf{Rendimiento del catálogo:} Separar los binarios de la tabla \texttt{producto} (mediante clave foránea opcional \texttt{id\_producto} con \texttt{ON DELETE SET NULL}) evita transferir megabytes innecesarios cuando se listan productos.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\textwidth}{|l|l|c|c|c|c|Y|}
+        \hline
+        \textbf{Campo} & \textbf{Tipo} & \textbf{Long.} & \textbf{PK} & \textbf{FK} & \textbf{Nulo} & \textbf{Descripción / Restricción} \\
+        \hline
+        \texttt{id\_archivo} & INT & - & Sí & No & No & Identificador autoincremental (\texttt{IDENTITY}). \\
+        \hline
+        \texttt{nombre\_original} & VARCHAR & 255 & No & No & No & Nombre original del archivo cargado. \\
+        \hline
+        \texttt{tipo\_contenido} & VARCHAR & 100 & No & No & No & Tipo MIME (\texttt{image/png}, \texttt{application/pdf}, etc.). \\
+        \hline
+        \texttt{tamano\_bytes} & BIGINT & - & No & No & No & Tamaño en bytes (\texttt{CHECK tamano\_bytes > 0}). \\
+        \hline
+        \texttt{datos} & BYTEA & - & No & No & No & Contenido binario del archivo almacenado. \\
+        \hline
+        \texttt{fecha\_subida} & TIMESTAMP & - & No & No & No & Marca temporal (\texttt{DEFAULT CURRENT\_TIMESTAMP}). \\
+        \hline
+        \texttt{id\_producto} & INT & - & No & Sí & Sí & Referencia opcional a \texttt{producto(id\_producto)} (\texttt{ON DELETE SET NULL}). \\
+        \hline
+    \end{tabularx}
+    \caption{Diccionario de datos de la nueva tabla de soporte \texttt{archivo}.}
+    \label{tab:dict_archivo}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    %\placeholderfigura{imagenes/avance2\_diagrama\_bd\_supabase.png}{Inserta aquí la captura del Schema Visualizer de Supabase mostrando las 7 tablas finales (\texttt{categoria}, \texttt{proveedor}, \texttt{producto}, \texttt{cliente}, \texttt{venta}, \texttt{detalle\_venta} y \texttt{archivo}) y sus llaves foráneas.}
+    \includegraphics[width=0.90\textwidth]{imagenes/avance2_diagrama_bd_supabase.png}
+    \caption{Diagrama final de la base de datos relacional desplegada en Supabase.}
+    \label{fig:diagrama_bd_final}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    %\placeholderfigura{imagenes/avance2\_supabase\_tablas.png}{Inserta aquí la captura del SQL Editor o Table Editor de Supabase evidenciando el poblado inicial consistente de las tablas.}
+    \includegraphics[width=0.88\textwidth]{imagenes/avance2_supabase_tablas.png}
+    \caption{Evidencia del poblado inicial y verificación de integridad en Supabase.}
+    \label{fig:supabase_poblado}
+\end{figure}
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Implementación del API REST y Servicios Clave}}
+
+\subsection{\color{colorESCOM}{Catálogo de Endpoints REST}}
+La API expone operaciones CRUD y reglas transaccionales sobre todas las entidades bajo el prefijo \texttt{/api}:
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\textwidth}{|l|L{0.39\textwidth}|Y|}
+        \hline
+        \textbf{Recurso} & \textbf{Métodos y Rutas} & \textbf{Descripción funcional} \\
+        \hline
+        Estado & \texttt{GET /api/health}\newline \texttt{GET /} & Verificación de salud para Render y redirección automática de \texttt{/} hacia Swagger UI. \\
+        \hline
+        Categorías & \texttt{GET, POST /api/categorias}\newline \texttt{GET, PUT, DELETE /api/categorias/\{id\}} & Administración del catálogo de categorías con filtro \texttt{?soloActivas=true} y unicidad de nombre. \\
+        \hline
+        Proveedores & \texttt{GET, POST /api/proveedores}\newline \texttt{GET, PUT, DELETE /api/proveedores/\{id\}} & Gestión de proveedores mayoristas con validación de RFC único (12--13 caracteres). \\
+        \hline
+        Productos & \texttt{GET, POST /api/productos}\newline \texttt{GET /api/productos/codigo/\{cod\}}\newline \texttt{GET, PUT, DELETE /api/productos/\{id\}}\newline \texttt{PATCH /api/productos/\{id\}/stock} & Control de inventario con filtros por categoría, proveedor y stock bajo (\texttt{?soloStockBajo=true}), búsqueda por código de barras y ajuste de existencias. \\
+        \hline
+        Clientes & \texttt{GET, POST /api/clientes}\newline \texttt{GET, PUT, DELETE /api/clientes/\{id\}} & Administración del padrón de clientes con validación de RFC/CURP único y formato de correo. \\
+        \hline
+        Ventas & \texttt{GET, POST /api/ventas}\newline \texttt{GET /api/ventas/folio/\{folio\}}\newline \texttt{GET, DELETE /api/ventas/\{id\}} & Registro atómico de ventas con descuento de stock, congelamiento de precio unitario, cálculo de subtotal/IVA 16\%/total, generación de folio y notificación por correo. \\
+        \hline
+        Archivos & \texttt{POST /api/archivos}\newline \texttt{GET /api/archivos}\newline \texttt{GET /api/archivos/\{id\}/descargar}\newline \texttt{DELETE /api/archivos/\{id\}} & Subida \texttt{multipart/form-data} (hasta 5 MB), listado ligero de metadatos (sin blobs) y descarga/visualización binaria. \\
+        \hline
+        Notificaciones & \texttt{POST /api/notificaciones/correo} & Envío directo de correos HTML mediante Gmail SMTP para pruebas y notificaciones manuales. \\
+        \hline
+    \end{tabularx}
+    \caption{Resumen de endpoints expuestos por SuperMarket Express API.}
+    \label{tab:endpoints_api}
+\end{table}
+
+\subsection{\color{colorESCOM}{Lógica Transaccional de Ventas}}
+El método \texttt{VentaService.create()} se ejecuta bajo \texttt{@Transactional} para cumplir las propiedades ACID:
+\begin{enumerate}
+    \item Valida la existencia del cliente y de cada producto incluido en las partidas.
+    \item Verifica que \texttt{stock\_actual >= cantidad}; de lo contrario lanza \texttt{BusinessException} (HTTP \texttt{400 Bad Request}) y revierte toda la transacción.
+    \item Descuenta las unidades vendidas del inventario de cada producto y detecta si alguno alcanzó su umbral \texttt{stock\_minimo}.
+    \item Congela el \texttt{precio\_unitario} vigente en cada renglón de \texttt{detalle\_venta}, calcula \texttt{importe}, \texttt{subtotal}, \texttt{iva} (16\%) y \texttt{total} usando \texttt{BigDecimal} (\texttt{RoundingMode.HALF\_UP}).
+    \item Genera un folio consecutivo único (\texttt{V-AAAA-NNNN}), persiste la cabecera y sus partidas en cascada y dispara de forma segura el envío del ticket HTML al correo del cliente (más una alerta de reabastecimiento si hubo productos con stock bajo).
+\end{enumerate}
+
+\subsection{\color{colorESCOM}{Gestión de Archivos y Notificaciones por Correo (Gmail SMTP)}}
+\begin{itemize}
+    \item \textbf{Archivos:} \texttt{ArchivoController} recibe solicitudes \texttt{multipart/form-data} con tamaño máximo configurado de \texttt{5 MB}. Para evitar cargar contenido binario durante consultas de listado, \texttt{ArchivoRepository} utiliza una proyección JPQL (\texttt{ArchivoMetadata}) que recupera únicamente identificadores, tipo MIME, tamaño, fecha y URL de descarga. Al consultar \texttt{/api/archivos/\{id\}/descargar}, el servidor responde con los encabezados \texttt{Content-Type} y \texttt{Content-Disposition} (\texttt{inline} o \texttt{attachment}).
+    \item \textbf{Correo Electrónico (Gmail SMTP):} \texttt{EmailService} utiliza \texttt{JavaMailSender} conectado a \texttt{smtp.gmail.com:587} con autenticación TLS y contraseña de aplicación de Google. Genera plantillas HTML responsivas para tickets de venta, alertas de stock bajo y correos de prueba. El envío tras una venta se encuentra protegido con manejo de excepciones para evitar que una contingencia de red en SMTP revierta una transacción comercial ya registrada.
+    \item \textbf{Nota técnica sobre SMTP en Render Free Tier:} Durante las pruebas en producción se comprobó que el plan gratuito de Render bloquea a nivel de firewall el tráfico saliente en los puertos SMTP \texttt{25}, \texttt{465} y \texttt{587} (produciendo \texttt{SocketTimeoutException: Connect timed out}), mientras que en ejecución local contra la misma instancia de Supabase la conexión con \texttt{smtp.gmail.com:587} opera sin restricciones.
+\end{itemize}
+
+\subsection{\color{colorESCOM}{Documentación OpenAPI 3 y Despliegue en Render}}
+La integración de \texttt{springdoc-openapi-starter-webmvc-ui} genera automáticamente la especificación OpenAPI en \texttt{/v3/api-docs} y la interfaz gráfica interactiva en \texttt{/swagger-ui/index.html}. Para el despliegue en la nube se construyó un \texttt{Dockerfile} multi-etapa (\texttt{maven:3.9.9-eclipse-temurin-21} para compilación y \texttt{eclipse-temurin:21-jre-alpine} para ejecución con usuario sin privilegios), publicado en Render como servicio web público:
+
+\begin{quote}
+    \textbf{URL Pública del Servicio (Render):} \texttt{https://avance-proyecto-bbok.onrender.com/swagger-ui/index.html}
+\end{quote}
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Evidencias de Funcionamiento}}
+A continuación se presentan los espacios destinados a las capturas verificables del sistema desplegado y de sus servicios clave.
+
+\begin{figure}[H]
+    \centering
+    %\placeholderfigura{imagenes/avance2\_render\_deploy.png}{Inserta aquí la captura del panel de Render mostrando el despliegue exitoso (estado \texttt{Live}) y la URL pública del Web Service.}
+    \includegraphics[width=0.88\textwidth]{imagenes/avance2_render_deploy.png}
+    \caption{Evidencia del despliegue activo del backend Spring Boot en Render.}
+    \label{fig:evidencia_render}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    %\placeholderfigura{imagenes/avance2\_swagger\_ui\_render.png}{Inserta aquí la captura de la interfaz Swagger UI cargada desde la URL pública de Render mostrando todos los grupos de endpoints documentados.}
+    \includegraphics[width=0.88\textwidth]{imagenes/avance2_swagger_ui_render.png}
+    \caption{Interfaz de documentación interactiva Swagger UI publicada en la nube.}
+    \label{fig:evidencia_swagger_ui}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    %\placeholderfigura{imagenes/avance2\_swagger\_venta.png}{Inserta aquí la captura de la ejecución exitosa de \texttt{POST /api/ventas} o \texttt{GET /api/productos} en Swagger UI (código HTTP \texttt{201}/\texttt{200} y respuesta JSON con totales e IVA).}
+    \includegraphics[width=0.88\textwidth]{imagenes/avance2_swagger_venta.png}
+    \caption{Evidencia de operación transaccional del API REST a través de Swagger UI.}
+    \label{fig:evidencia_swagger_operacion}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    %\placeholderfigura{imagenes/avance2\_archivos\_subida\_descarga.png}{Inserta aquí la captura de \texttt{POST /api/archivos} (subida exitosa \texttt{201 Created}) y la visualización/descarga del archivo en \texttt{/api/archivos/\{id\}/descargar}.}
+    \includegraphics[width=0.88\textwidth]{imagenes/avance2_archivos_subida_descarga.png}
+    \caption{Evidencia de almacenamiento y recuperación persistente de archivos en PostgreSQL.}
+    \label{fig:evidencia_archivos}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    %\placeholderfigura{imagenes/avance2\_correo\_gmail.png}{Inserta aquí la captura de la respuesta exitosa de envío de correo y del comprobante HTML recibido en la bandeja de entrada de Gmail.}
+    \includegraphics[width=0.88\textwidth]{imagenes/avance2_correo_gmail.png}
+    \caption{Evidencia del envío automático de correos electrónicos mediante Gmail SMTP.}
+    \label{fig:evidencia_correo}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    %\placeholderfigura{imagenes/avance2\_correo\_gmail.png}{Inserta aquí la captura de la respuesta exitosa de envío de correo y del comprobante HTML recibido en la bandeja de entrada de Gmail.}
+    \includegraphics[width=0.88\textwidth]{imagenes/avance2_correo_gmail2.png}
+    \caption{Recepción del correo electrónico en la bandeja de entrada de Gmail.}
+    \label{fig:evidencia_correo2}
+\end{figure}
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Conclusiones}}
+La evolución de \textbf{SuperMarket Express} hacia un servicio REST desplegado en la nube permitió validar el ciclo completo de ingeniería de software backend: diseño relacional, migración de motor de base de datos, construcción de lógica transaccional, integración de servicios externos, documentación OpenAPI y contenerización para producción.
+
+Entre los principales retos técnicos enfrentados y resueltos durante esta etapa destacan:
+\begin{enumerate}
+    \item \textbf{Conectividad IPv4 con Supabase:} Se utilizó el \textit{Session Pooler} de Supabase (puerto \texttt{5432}) con cifrado SSL obligatorio y cadena JDBC separada de las credenciales (\texttt{DB\_URL}, \texttt{DB\_USER}, \texttt{DB\_PASS}) para asegurar compatibilidad con contenedores en la nube.
+    \item \textbf{Mapeo binario en Hibernate 6 y PostgreSQL:} Para validar correctamente la columna \texttt{BYTEA} con \texttt{ddl-auto=validate} se evitó la anotación \texttt{@Lob} (que en Hibernate 6 se traduce a \texttt{OID}), mapeando directamente \texttt{byte[]} y protegiendo el rendimiento con proyecciones JPQL de metadatos.
+    \item \textbf{Restricciones de red en plataformas gratuitas:} Se identificó que el nivel gratuito de Render restringe puertos salientes SMTP (\texttt{25}, \texttt{465} y \texttt{587}), por lo que el envío vía \texttt{smtp.gmail.com:587} se valida en entorno local y queda documentado como consideración operativa para producción (donde las alternativas son una API transaccional por HTTPS o un proveedor que mantenga abierto el puerto \texttt{587}).
+\end{enumerate}
+
+Con el backend documentado, persistente y publicado, el proyecto queda listo para acoplar en la siguiente fase el cliente web frontend y el módulo de autenticación y autorización por roles.
+
+\pagebreak
+
+%################################################
+\section{\color{colorIPN}{Referencias Bibliográficas}}
+\color{colorESCOM}{
+	\begin{thebibliography}{10}
+		\bibitem[SpringBoot, 2025]{SpringBootDoc}
+		VMware / Broadcom.
+		\newblock {\em Spring Boot Reference Documentation (v3.5)}.
+		\newblock \url{https://docs.spring.io/spring-boot/}, 2025.
+
+		\bibitem[Supabase, 2025]{SupabaseDoc}
+		Supabase Inc.
+		\newblock {\em Supabase Documentation: Connecting to Postgres and Connection Pooling}.
+		\newblock \url{https://supabase.com/docs/guides/database}, 2025.
+
+		\bibitem[Springdoc, 2025]{SpringdocOpenAPI}
+		springdoc-openapi Team.
+		\newblock {\em OpenAPI 3 Library for Spring Boot Applications}.
+		\newblock \url{https://springdoc.org/}, 2025.
+
+		\bibitem[PostgreSQL, 2025]{PostgresDoc}
+		The PostgreSQL Global Development Group.
+		\newblock {\em PostgreSQL 16 Documentation: Data Types and Constraints}.
+		\newblock \url{https://www.postgresql.org/docs/}, 2025.
+
+		\bibitem[Render, 2025]{RenderDoc}
+		Render Services Inc.
+		\newblock {\em Deploying Docker Web Services and Free Tier Network Limits}.
+		\newblock \url{https://render.com/docs}, 2025.
+	\end{thebibliography}
+}
+
+\end{document}
